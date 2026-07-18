@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - Support Ticket System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+        .sidebar {
+            min-height: 100vh;
+              background:  #1E40AF ;
+            color: white;
+        }
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            display: block;
+            transition: 0.3s;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: #2d3548;
+            color: white;
+        }
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px;
+        }
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #eef2f7;
+            padding: 1rem 1.25rem;
+        }
+        .ticket-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .status-open { background: #ffc107; color: #856404; }
+        .status-in_progress { background: #17a2b8; color: white; }
+        .status-resolved { background: #28a745; color: white; }
+        .status-closed { background: #6c757d; color: white; }
+        .priority-urgent { background: #dc3545; color: white; }
+        .priority-high { background: #fd7e14; color: white; }
+        .priority-medium { background: #ffc107; color: #856404; }
+        .priority-low { background: #28a745; color: white; }
+        
+        /* Knowledge Base Styles */
+        .kb-search-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            border-radius: 12px;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .kb-search-box input {
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+        }
+        .category-pill {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #eef2ff;
+            color: #667eea;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin: 3px;
+        }
+        .category-pill:hover, .category-pill.active {
+            background: #667eea;
+            color: white;
+        }
+        .article-card {
+            cursor: pointer;
+            transition: 0.3s;
+            border-left: 3px solid #667eea;
+        }
+        .article-card:hover {
+            transform: translateX(5px);
+            background: #f8f9ff;
+        }
+        .popular-article {
+            cursor: pointer;
+            padding: 10px;
+            border-bottom: 1px solid #eef2f7;
+        }
+        .popular-article:hover {
+            background: #f8f9ff;
+        }
+        .ai-suggestion {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .ai-suggestion:hover {
+            background: #e6f0ff;
+        }
+        .ai-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 p-0 sidebar">
+                <div class="p-3">
+                    <h4><i class="bi bi-ticket-perforated"></i> SupportTicket</h4>
+                    <hr class="bg-secondary">
+                </div>
+                <a href="#" class="active" onclick="showSection('newTicket')">
+                    <i class="bi bi-plus-circle"></i> New Ticket
+                </a>
+                <a href="#" onclick="showSection('knowledgeBase')">
+                    <i class="bi bi-journal-bookmark-fill"></i> Knowledge Base
+                    <span class="ai-badge">AI-Powered</span>
+                </a>
+                <a href="#" onclick="showSection('myTickets')">
+                    <i class="bi bi-list-ul"></i> My Tickets
+                </a>
+                <a href="#" onclick="showSection('profile')">
+                    <i class="bi bi-person"></i> Profile
+                </a>
+                <hr class="bg-secondary mx-3">
+                <a href="#" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 p-0">
+                <nav class="navbar navbar-expand-lg">
+                    <div class="container-fluid">
+                        <span class="navbar-brand mb-0 h1">Customer Dashboard</span>
+                        <div class="d-flex align-items-center">
+                            <span class="me-3">Welcome, <strong id="userName">Customer</strong></span>
+                           <!--<img src="https://ui-avatars.com/api/?background=1a1f2e&color=fff&rounded=true" width="40" height="40">-->
+                        </div>
+                    </div>
+                </nav>
+
+                <div class="p-4">
+                    <!-- New Ticket Section -->
+                    <div id="newTicketSection" class="section">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Create New Ticket</h5>
+                            </div>
+                            <div class="card-body">
+                                <!-- AI Suggestions Area -->
+                                <div id="aiSuggestions" class="mb-3" style="display: none;">
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-robot"></i> <strong>AI-Powered Suggestions</strong>
+                                        <div id="suggestionsList"></div>
+                                    </div>
+                                </div>
+                                
+                                <form id="ticketForm">
+                                    <div class="mb-3">
+                                        <select class="form-select" id="category" required>
+                                          <option value="">Select Issue Category</option>
+                                            <option value="Software Bug">Software Bug</option>
+                                            <option value="Technical Support">Technical Support</option>
+                                            <option value="API Integration"> API Integration</option>
+                                            <option value="Feature Request">Feature Request</option>
+                                            <option value="Website Issue">Website Issue</option>
+                                            <option value="Security">Security</option>
+                                            <option value="Deployment">Deployment</option>
+                                            <option value="Billing">Billing</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <input type="text" class="form-control" id="subject" placeholder="Brief subject describing your issue" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <textarea class="form-control" id="description" rows="6" placeholder="Description..."></textarea>
+                                       <!--<small class="text-muted">For bugs: Include steps to reproduce, expected vs actual result, and any error messages</small>-->
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Priority</label>
+                                        <input type="text" class="form-control" id="priorityDisplay" readonly placeholder="Auto-assigned based on category">
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary">
+                                        <span id="submitSpinner" class="spinner-border spinner-border-sm d-none"></span>
+                                        Submit Ticket
+                                    </button>
+                                </form>
+                                
+                                <div id="formAlert" class="alert mt-3 d-none"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Knowledge Base Section -->
+                    <div id="knowledgeBaseSection" class="section" style="display: none;">
+                        <!-- Search Box -->
+                        <div class="kb-search-box">
+                            <div class="row">
+                                <div class="col-md-8 mx-auto text-center">
+                                    <i class="bi bi-robot" style="font-size: 2rem;"></i>
+                                    <h3 class="mt-2">AI-Powered Knowledge Base</h3>
+                                    <p>Search our tech knowledge base or ask AI for help</p>
+                                    <div class="input-group mt-3">
+                                        <input type="text" id="kbSearch" class="form-control" placeholder="Search for solutions... e.g., 'How to request for a new feature'">
+                                        <button class="btn btn-light" onclick="searchKnowledgeBase()">
+                                            <i class="bi bi-search"></i> Search
+                                        </button>
+                                    </div>
+                                    <div id="smartSuggestions" class="mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Categories -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="bi bi-tags"></i> Browse by Category</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="categoryFilters">
+                                    <span class="category-pill active" onclick="filterByCategory('all')">All</span>
+                                    <span class="category-pill" onclick="filterByCategory('Software')">Software</span>
+                                    <span class="category-pill" onclick="filterByCategory('API')">API</span>
+                                    <span class="category-pill" onclick="filterByCategory('Website')">Website</span>
+                                    <span class="category-pill" onclick="filterByCategory('Security')">Security</span>
+                                    <span class="category-pill" onclick="filterByCategory('DevOps')">DevOps</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Popular Articles -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="bi bi-fire"></i> Popular Articles</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="popularArticlesList">
+                                    <div class="text-center py-3">
+                                        <div class="spinner-border text-primary"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Articles List -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="bi bi-journal-bookmark-fill"></i> Articles</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="articlesList">
+                                    <div class="text-center py-3">
+                                        <div class="spinner-border text-primary"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- My Tickets Section -->
+                    <div id="myTicketsSection" class="section" style="display: none;">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-list-ul"></i> My Tickets</h5>
+                                <select id="statusFilter" class="form-select w-auto" onchange="loadMyTickets()">
+                                    <option value="">All Status</option>
+                                    <option value="open">Open</option>
+                                    <option value="in_progress">In Progress</option>
+                                    <option value="resolved">Resolved</option>
+                                    <option value="closed">Closed</option>
+                                </select>
+                            </div>
+                            <div class="card-body">
+                                <div id="ticketsList">
+                                    <div class="text-center py-5">
+                                        <div class="spinner-border text-primary"></div>
+                                        <p class="mt-2">Loading tickets...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Section -->
+                    <div id="profileSection" class="section" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="bi bi-person"></i> My Profile</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="profileForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">Name</label>
+                                        <input type="text" class="form-control" id="profileName" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="profileEmail" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Company</label>
+                                        <input type="text" class="form-control" id="profileCompany">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Phone</label>
+                                        <input type="tel" class="form-control" id="profilePhone">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Article Modal -->
+    <div class="modal fade" id="articleModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="articleModalTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="articleModalContent">
+                    Loading...
+                </div>
+                <div class="modal-footer">
+                    <div class="me-auto">
+                        <span class="text-muted">Was this helpful?</span>
+                        <button class="btn btn-sm btn-outline-success" onclick="feedback(true)">👍 Yes</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="feedback(false)">👎 No</button>
+                    </div>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div class="modal fade" id="ticketModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ticket Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="ticketModalBody">
+                    Loading...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        const API_BASE = '/api';
+        let token = localStorage.getItem('token');
+        let currentUser = null;
+        let currentArticleId = null;
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        // Load user data
+        async function loadUser() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentUser = data.user;
+                    document.getElementById('userName').innerText = currentUser.name;
+                    document.getElementById('profileName').value = currentUser.name;
+                    document.getElementById('profileEmail').value = currentUser.email;
+                    document.getElementById('profileCompany').value = currentUser.company || '';
+                    document.getElementById('profilePhone').value = currentUser.phone || '';
+                } else {
+                    logout();
+                }
+            } catch (error) {
+                console.error('Error loading user:', error);
+            }
+        }
+
+        // Load categories for ticket
+        function loadCategories() {
+            const select = document.getElementById('category');
+            const priorityMap = {
+                'Software Bug': 'high',
+                'Technical Support': 'medium',
+                'API Integration': 'high',
+                'Feature Request': 'low',
+                'Website Issue': 'high',
+                'Security': 'urgent',
+                'Deployment': 'high',
+                'Billing': 'medium'
+            };
+            
+            select.addEventListener('change', function() {
+                const priority = priorityMap[this.value] || 'medium';
+                document.getElementById('priorityDisplay').value = priority.toUpperCase();
+            });
+        }
+
+        // AI-Powered Subject Suggestions
+        let subjectTimeout;
+        document.getElementById('subject').addEventListener('input', async function() {
+            clearTimeout(subjectTimeout);
+            const subject = this.value;
+            
+            if (subject.length < 5) {
+                document.getElementById('aiSuggestions').style.display = 'none';
+                return;
+            }
+            
+            subjectTimeout = setTimeout(async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/knowledge-base/suggestions?subject=${encodeURIComponent(subject)}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const data = await response.json();
+                    
+                    if (data.success && data.suggestions && data.suggestions.length > 0) {
+                        const suggestionsHtml = `
+                            <div class="mt-2">
+                                <small>We found these articles that might help:</small>
+                                ${data.suggestions.map(article => `
+                                    <div class="ai-suggestion" onclick="viewArticle(${article.id})">
+                                        <strong><i class="bi bi-journal-bookmark-fill"></i> ${article.title}</strong>
+                                        <p class="small mb-0 text-muted">${article.content.substring(0, 100)}...</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                        document.getElementById('suggestionsList').innerHTML = suggestionsHtml;
+                        document.getElementById('aiSuggestions').style.display = 'block';
+                    } else {
+                        document.getElementById('aiSuggestions').style.display = 'none';
+                    }
+                } catch (error) {
+                    console.error('Error getting suggestions:', error);
+                }
+            }, 500);
+        });
+
+        // Submit ticket
+        document.getElementById('ticketForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const category = document.getElementById('category').value;
+            const subject = document.getElementById('subject').value;
+            const description = document.getElementById('description').value;
+            
+            if (!category || !subject || !description) {
+                showAlert('Please fill all fields', 'danger');
+                return;
+            }
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const spinner = document.getElementById('submitSpinner');
+            
+            submitBtn.disabled = true;
+            spinner.classList.remove('d-none');
+            
+            try {
+                const response = await fetch(`${API_BASE}/tickets`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ category, subject, description })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Ticket created successfully!', 'success');
+                    document.getElementById('ticketForm').reset();
+                    document.getElementById('priorityDisplay').value = '';
+                    
+                    setTimeout(() => {
+                        showSection('myTickets');
+                        loadMyTickets();
+                    }, 2000);
+                } else {
+                    showAlert(data.message || 'Failed to create ticket', 'danger');
+                }
+            } catch (error) {
+                console.error('Submit error:', error);
+                showAlert('Network error. Please try again.', 'danger');
+            } finally {
+                submitBtn.disabled = false;
+                spinner.classList.add('d-none');
+            }
+        });
+
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('formAlert');
+            alertDiv.textContent = message;
+            alertDiv.className = `alert alert-${type} mt-3`;
+            alertDiv.classList.remove('d-none');
+            setTimeout(() => alertDiv.classList.add('d-none'), 5000);
+        }
+
+        // ==================== KNOWLEDGE BASE FUNCTIONS ====================
+        
+        async function loadPopularArticles() {
+            try {
+                const response = await fetch(`${API_BASE}/knowledge-base/popular`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const container = document.getElementById('popularArticlesList');
+                
+                if (data.success && data.articles && data.articles.length > 0) {
+                    container.innerHTML = data.articles.map(article => `
+                        <div class="popular-article" onclick="viewArticle(${article.id})">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="bi bi-journal-bookmark-fill text-primary me-2"></i>
+                                    <strong>${article.title}</strong>
+                                </div>
+                                <small class="text-muted">${article.views} views</small>
+                            </div>
+                            <small class="text-muted">Category: ${article.category}</small>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<p class="text-muted">No articles yet</p>';
+                }
+            } catch (error) {
+                console.error('Error loading popular articles:', error);
+                document.getElementById('popularArticlesList').innerHTML = '<p class="text-muted">Error loading articles</p>';
+            }
+        }
+        
+        async function loadAllArticles(category = 'all') {
+            try {
+                let url = `${API_BASE}/knowledge-base/articles`;
+                if (category !== 'all') {
+                    url += `?category=${category}`;
+                }
+                
+                const response = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const container = document.getElementById('articlesList');
+                
+                if (data.success && data.articles && data.articles.length > 0) {
+                    container.innerHTML = data.articles.map(article => `
+                        <div class="article-card p-3 mb-2 border rounded" onclick="viewArticle(${article.id})">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">${article.title}</h6>
+                                    <p class="text-muted small mb-2">${article.content.substring(0, 120)}...</p>
+                                    <div>
+                                        <span class="badge bg-light text-dark me-2">${article.category}</span>
+                                        <small class="text-muted"><i class="bi bi-eye"></i> ${article.views} views</small>
+                                        <small class="text-muted ms-2"><i class="bi bi-hand-thumbs-up"></i> ${article.helpful_count}</small>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right text-muted"></i>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div class="text-center py-5"><i class="bi bi-inbox" style="font-size: 3rem;"></i><p class="mt-2">No articles found</p></div>';
+                }
+            } catch (error) {
+                console.error('Error loading articles:', error);
+                document.getElementById('articlesList').innerHTML = '<div class="alert alert-danger">Error loading articles</div>';
+            }
+        }
+        
+        async function searchKnowledgeBase() {
+            const query = document.getElementById('kbSearch').value.trim();
+            
+            if (!query) {
+                loadAllArticles();
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/knowledge-base/search?q=${encodeURIComponent(query)}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const container = document.getElementById('articlesList');
+                
+                if (data.success && data.articles && data.articles.length > 0) {
+                    container.innerHTML = data.articles.map(article => `
+                        <div class="article-card p-3 mb-2 border rounded" onclick="viewArticle(${article.id})">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">${article.title}</h6>
+                                    <p class="text-muted small mb-2">${article.content.substring(0, 120)}...</p>
+                                    <div>
+                                        <span class="badge bg-light text-dark me-2">${article.category}</span>
+                                        <small class="text-muted"><i class="bi bi-eye"></i> ${article.views} views</small>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right text-muted"></i>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div class="text-center py-5"><i class="bi bi-search" style="font-size: 3rem;"></i><p class="mt-2">No results found. Try different keywords or <a href="#" onclick="showSection(\'newTicket\')">create a ticket</a></p></div>';
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                document.getElementById('articlesList').innerHTML = '<div class="alert alert-danger">Error searching articles</div>';
+            }
+        }
+        
+        async function viewArticle(articleId) {
+            try {
+                const response = await fetch(`${API_BASE}/knowledge-base/articles/${articleId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentArticleId = articleId;
+                    const article = data.article;
+                    
+                    document.getElementById('articleModalTitle').innerHTML = `
+                        <i class="bi bi-journal-bookmark-fill"></i> ${article.title}
+                        <span class="badge bg-secondary ms-2">${article.category}</span>
+                    `;
+                    
+                    document.getElementById('articleModalContent').innerHTML = `
+                        <div class="article-content">
+                            ${article.content}
+                        </div>
+                        <hr>
+                        <div class="tags mt-3">
+                            <small class="text-muted">Tags: ${article.tags || 'None'}</small>
+                        </div>
+                    `;
+                    
+                    new bootstrap.Modal(document.getElementById('articleModal')).show();
+                }
+            } catch (error) {
+                console.error('Error viewing article:', error);
+            }
+        }
+        
+        async function feedback(isHelpful) {
+            if (!currentArticleId) return;
+            
+            try {
+                await fetch(`${API_BASE}/knowledge-base/articles/${currentArticleId}/feedback`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ isHelpful })
+                });
+                alert('Thank you for your feedback!');
+            } catch (error) {
+                console.error('Feedback error:', error);
+            }
+        }
+        
+        function filterByCategory(category) {
+            document.querySelectorAll('.category-pill').forEach(pill => pill.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (category === 'all') {
+                loadAllArticles();
+            } else {
+                loadAllArticles(category);
+            }
+        }
+        
+        // AI Smart Search on input
+        let searchTimeout;
+        const kbSearch = document.getElementById('kbSearch');
+        if (kbSearch) {
+            kbSearch.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                const query = this.value;
+                
+                if (query.length < 2) {
+                    document.getElementById('smartSuggestions').innerHTML = '';
+                    return;
+                }
+                
+                searchTimeout = setTimeout(async () => {
+                    try {
+                        const response = await fetch(`${API_BASE}/knowledge-base/smart-search?q=${encodeURIComponent(query)}`, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        const data = await response.json();
+                        
+                        if (data.success && data.suggestions && data.suggestions.length > 0) {
+                            document.getElementById('smartSuggestions').innerHTML = `
+                                <div class="mt-2">
+                                    <small class="text-white-50">AI Suggestions:</small><br>
+                                    ${data.suggestions.map(s => `
+                                        <span class="category-pill bg-white text-dark" onclick="document.getElementById('kbSearch').value='${s.title.replace(/'/g, "\\'")}'; searchKnowledgeBase();">
+                                            <i class="bi bi-lightbulb"></i> ${s.title}
+                                        </span>
+                                    `).join('')}
+                                </div>
+                            `;
+                        } else {
+                            document.getElementById('smartSuggestions').innerHTML = '';
+                        }
+                    } catch (error) {
+                        console.error('Smart search error:', error);
+                    }
+                }, 300);
+            });
+        }
+
+        // ==================== TICKET FUNCTIONS ====================
+        
+        async function loadMyTickets() {
+            const status = document.getElementById('statusFilter').value;
+            let url = `${API_BASE}/tickets/my-tickets`;
+            if (status) url += `?status=${status}`;
+            
+            try {
+                const response = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const container = document.getElementById('ticketsList');
+                
+                if (!data.success || data.tickets.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p class="mt-2">No tickets found</p>
+                            <button class="btn btn-primary btn-sm" onclick="showSection('newTicket')">Create New Ticket</button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Ticket #</th>
+                                    <th>Subject</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.tickets.map(ticket => `
+                                    <tr>
+                                        <td>#${ticket.id}</td>
+                                        <td>${ticket.subject}</td>
+                                        <td>${ticket.category}</td>
+                                        <td><span class="priority-${ticket.priority} ticket-status">${ticket.priority}</span></td>
+                                        <td><span class="status-${ticket.status} ticket-status">${ticket.status.replace('_', ' ')}</span></td>
+                                        <td>${new Date(ticket.created_at).toLocaleDateString()}</td>
+                                        <td><button class="btn btn-sm btn-outline-primary" onclick="viewTicket(${ticket.id})">View</button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading tickets:', error);
+                document.getElementById('ticketsList').innerHTML = '<div class="alert alert-danger">Error loading tickets</div>';
+            }
+        }
+        
+        async function viewTicket(ticketId) {
+            try {
+                const response = await fetch(`${API_BASE}/tickets/${ticketId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    const ticket = data.ticket;
+                    const modalBody = document.getElementById('ticketModalBody');
+                    
+                    modalBody.innerHTML = `
+                        <h6>Ticket #${ticket.id}</h6>
+                        <p><strong>Subject:</strong> ${ticket.subject}</p>
+                        <p><strong>Category:</strong> ${ticket.category}</p>
+                        <p><strong>Priority:</strong> <span class="priority-${ticket.priority} ticket-status">${ticket.priority}</span></p>
+                        <p><strong>Status:</strong> <span class="status-${ticket.status} ticket-status">${ticket.status}</span></p>
+                        <p><strong>Assigned Agent:</strong> ${ticket.agent_name || 'Not assigned yet'}</p>
+                        <hr>
+                        <p><strong>Description:</strong></p>
+                        <p>${ticket.description}</p>
+                        <hr>
+                        <p><strong>Updates:</strong></p>
+                        ${ticket.updates && ticket.updates.length > 0 ? 
+                            ticket.updates.map(update => `
+                                <div class="border p-2 mb-2 rounded">
+                                    <small class="text-muted">${new Date(update.created_at).toLocaleString()}</small>
+                                    <p class="mb-0">${update.message}</p>
+                                    <small class="text-muted">By: ${update.user_name}</small>
+                                </div>
+                            `).join('') : 
+                            '<p>No updates yet</p>'
+                        }
+                        <hr>
+                        <div class="mt-3">
+                            <label class="form-label">Add Reply</label>
+                            <textarea id="replyMessage" class="form-control" rows="3"></textarea>
+                            <button class="btn btn-primary mt-2" onclick="addReply(${ticket.id})">Send Reply</button>
+                        </div>
+                    `;
+                    
+                    new bootstrap.Modal(document.getElementById('ticketModal')).show();
+                }
+            } catch (error) {
+                console.error('Error viewing ticket:', error);
+            }
+        }
+        
+        async function addReply(ticketId) {
+            const message = document.getElementById('replyMessage').value;
+            if (!message) {
+                alert('Please enter a message');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/tickets/${ticketId}/updates`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ message, isInternal: false })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Reply sent successfully');
+                    document.getElementById('replyMessage').value = '';
+                    viewTicket(ticketId);
+                    loadMyTickets();
+                } else {
+                    alert(data.message || 'Failed to send reply');
+                }
+            } catch (error) {
+                console.error('Error sending reply:', error);
+                alert('Network error');
+            }
+        }
+        
+        // Update profile
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('profileName').value;
+            const company = document.getElementById('profileCompany').value;
+            const phone = document.getElementById('profilePhone').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/profile`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ name, company, phone })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Profile updated successfully');
+                    currentUser = data.user;
+                    document.getElementById('userName').innerText = currentUser.name;
+                } else {
+                    alert(data.message || 'Update failed');
+                }
+            } catch (error) {
+                console.error('Update error:', error);
+                alert('Network error');
+            }
+        });
+        
+        // Show section
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            
+            if (section === 'newTicket') {
+                document.getElementById('newTicketSection').style.display = 'block';
+                loadCategories();
+            } else if (section === 'knowledgeBase') {
+                document.getElementById('knowledgeBaseSection').style.display = 'block';
+                loadPopularArticles();
+                loadAllArticles();
+            } else if (section === 'myTickets') {
+                document.getElementById('myTicketsSection').style.display = 'block';
+                loadMyTickets();
+            } else if (section === 'profile') {
+                document.getElementById('profileSection').style.display = 'block';
+            }
+            
+            // Update active sidebar link
+            document.querySelectorAll('.sidebar a').forEach(link => link.classList.remove('active'));
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+        
+        // Logout
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+        
+        // Initialize
+        loadUser();
+        showSection('newTicket');
+    </script>
+</body>
+</html>

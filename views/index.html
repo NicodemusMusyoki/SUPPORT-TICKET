@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Ticket System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .hero-section {
+            background:  #1E40AF ;
+            color: white;
+            padding: 100px 0;
+        }
+        .feature-card {
+            transition: transform 0.3s;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        .navbar {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn-outline-light:hover {
+            background: white;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-ticket-perforated text-primary"></i>
+                SupportTicket
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#pricing">Pricing</a>
+                    </li>
+                    <li class="nav-item" id="authButtons">
+                        <a class="btn btn-outline-primary me-2" href="/login">Login</a>
+                        <a class="btn btn-primary" href="/register">Sign Up</a>
+                    </li>
+                    <li class="nav-item" id="userMenu" style="display: none;">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i> <span id="userName">User</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#" id="dashboardLink">Dashboard</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" onclick="logout()">Logout</a></li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-4">Customer Support Ticketing System</h1>
+            <p class="lead mb-4">Manage all your customer queries, complaints, and requests in one place. Track, prioritize, and resolve issues efficiently.</p>
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                <a href="/register" class="btn btn-light btn-lg px-4 gap-3">Get Started Free</a>
+                <a href="#features" class="btn btn-outline-light btn-lg px-4">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-5">
+        <div class="container">
+            <h2 class="text-center fw-bold mb-5">Powerful Features for Your Support Team</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-ticket-perforated text-primary" style="font-size: 3rem;"></i>
+                            <h5 class="card-title fw-bold mt-3">Ticket Management</h5>
+                            <p class="card-text text-muted">Create, track, and manage support tickets efficiently with our intuitive interface.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-speedometer2 text-primary" style="font-size: 3rem;"></i>
+                            <h5 class="card-title fw-bold mt-3">Priority System</h5>
+                            <p class="card-text text-muted">Set priority levels and ensure urgent issues get immediate attention.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-people text-primary" style="font-size: 3rem;"></i>
+                            <h5 class="card-title fw-bold mt-3">Team Collaboration</h5>
+                            <p class="card-text text-muted">Internal notes and assignments make team collaboration seamless.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-envelope text-primary" style="font-size: 3rem;"></i>
+                            <h5 class="card-title fw-bold mt-3">Email Notifications</h5>
+                            <p class="card-text text-muted">Automatic email updates keep customers informed about their ticket status.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-graph-up text-primary" style="font-size: 3rem;"></i>
+                            <h5 class="card-title fw-bold mt-3">Analytics & Reports</h5>
+                            <p class="card-text text-muted">Track response times, resolution rates, and agent performance.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-shield-check text-primary" style="font-size: 3rem;"></i>
+                            <h5 class="card-title fw-bold mt-3">SLA Management</h5>
+                            <p class="card-text text-muted">Set and track Service Level Agreements automatically.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center fw-bold mb-5">How It Works</h2>
+            <div class="row">
+                <div class="col-md-3 text-center">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <span class="h3 mb-0">1</span>
+                    </div>
+                    <h5>Customer submits request</h5>
+                    <p class="text-muted">Through email, web form, or chat</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <span class="h3 mb-0">2</span>
+                    </div>
+                    <h5>Ticket created</h5>
+                    <p class="text-muted">Auto-categorized and prioritized</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <span class="h3 mb-0">3</span>
+                    </div>
+                    <h5>Agent resolves</h5>
+                    <p class="text-muted">Assigned and works on the issue</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <span class="h3 mb-0">4</span>
+                    </div>
+                    <h5>Ticket closed</h5>
+                    <p class="text-muted">Customer notified and rated</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 SupportTicket System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Check if user is logged in and update navbar accordingly
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            
+            if (token && user.role) {
+                // User is logged in - show user menu, hide auth buttons
+                document.getElementById('authButtons').style.display = 'none';
+                document.getElementById('userMenu').style.display = 'block';
+                document.getElementById('userName').innerText = user.name || user.email.split('@')[0];
+                
+                // Set dashboard link based on role
+                const dashboardLink = document.getElementById('dashboardLink');
+                if (user.role === 'admin') {
+                    dashboardLink.href = '/admin/dashboard';
+                } else if (user.role === 'agent') {
+                    dashboardLink.href = '/agent/dashboard';
+                } else {
+                    dashboardLink.href = '/customer/dashboard';
+                }
+            } else {
+                // User is not logged in - show auth buttons, hide user menu
+                document.getElementById('authButtons').style.display = 'block';
+                document.getElementById('userMenu').style.display = 'none';
+            }
+        }
+        
+        // Logout function
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+        
+        // Check authentication on page load
+        checkAuth();
+        
+        // Handle any clicks on the dashboard link to ensure proper role routing
+        document.addEventListener('click', function(e) {
+            if (e.target.id === 'dashboardLink' || e.target.closest('#dashboardLink')) {
+                e.preventDefault();
+                const user = JSON.parse(localStorage.getItem('user') || '{}');
+                if (user.role === 'admin') {
+                    window.location.href = '/admin/dashboard';
+                } else if (user.role === 'agent') {
+                    window.location.href = '/agent/dashboard';
+                } else if (user.role === 'customer') {
+                    window.location.href = '/customer/dashboard';
+                } else {
+                    window.location.href = '/login';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

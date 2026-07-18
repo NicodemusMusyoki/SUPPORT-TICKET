@@ -1,0 +1,434 @@
+/* Global Styles */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.dashboard-wrapper {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+  min-height: 100vh;
+}
+
+/* Modern Cards */
+.modern-card {
+  background: white;
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.modern-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+}
+
+/* Gradient Stat Cards */
+.stat-card-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 20px;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.stat-card-primary:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(102, 126, 234, 0.3);
+}
+
+.stat-card-success {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  border: none;
+  border-radius: 20px;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.stat-card-success:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(17, 153, 142, 0.3);
+}
+
+.stat-card-warning {
+  background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
+  border: none;
+  border-radius: 20px;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.stat-card-warning:hover {
+  transform: translateY(-5px);
+}
+
+.stat-card-danger {
+  background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+  border: none;
+  border-radius: 20px;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.stat-card-danger:hover {
+  transform: translateY(-5px);
+}
+
+.stat-card-info {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  border: none;
+  border-radius: 20px;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.stat-card-info:hover {
+  transform: translateY(-5px);
+}
+
+.stat-card-dark {
+  background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+  border: none;
+  border-radius: 20px;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.stat-card-dark:hover {
+  transform: translateY(-5px);
+}
+
+/* Ticket Status Badges - Consistent across all dashboards */
+.ticket-status {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.status-open {
+  background: #ffc107;
+  color: #856404;
+}
+
+.status-in_progress {
+  background: #0dcaf0;
+  color: #000;
+}
+
+.status-resolved {
+  background: #198754;
+  color: #fff;
+}
+
+.status-closed {
+  background: #6c757d;
+  color: #fff;
+}
+
+/* Priority Badges */
+.priority-urgent {
+  background: #dc3545;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.priority-high {
+  background: #fd7e14;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.priority-medium {
+  background: #ffc107;
+  color: #000;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.priority-low {
+  background: #198754;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Role Badges */
+.role-badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.role-admin {
+  background: #dc3545;
+  color: #fff;
+}
+
+.role-agent {
+  background: #198754;
+  color: #fff;
+}
+
+.role-customer {
+  background: #0dcaf0;
+  color: #000;
+}
+
+/* Modern Tables */
+.modern-table {
+  border-radius: 16px;
+  overflow: hidden;
+  background: white;
+}
+
+.modern-table thead {
+  background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+  color: white;
+}
+
+.modern-table thead th {
+  padding: 15px;
+  font-weight: 600;
+  border: none;
+}
+
+.modern-table tbody tr {
+  transition: all 0.2s ease;
+}
+
+.modern-table tbody tr:hover {
+  background: #f0f4ff;
+  transform: scale(1.01);
+}
+
+/* Search Bar */
+.search-bar {
+  border: 2px solid #e0e4ec;
+  border-radius: 12px;
+  padding: 10px 16px;
+  width: 250px;
+  transition: all 0.3s ease;
+}
+
+.search-bar:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  outline: none;
+}
+
+/* Sidebar Styles - No transform on hover, logout in menu */
+.sidebar-link {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.sidebar-link:hover {
+  background-color: #2d3548 !important;
+}
+
+.sidebar-link.active {
+  background-color: #2d3548 !important;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: #1E3A8A;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: #3B82F6;
+  border-radius: 10px;
+}
+
+/* Chat Message Styles */
+.chat-message-customer {
+  background: #e7f1ff;
+  border-radius: 15px 15px 5px 15px;
+  padding: 10px 15px;
+  margin: 10px 0;
+  max-width: 80%;
+  margin-left: auto;
+}
+
+.chat-message-agent {
+  background: #f1f1f1;
+  border-radius: 15px 15px 15px 5px;
+  padding: 10px 15px;
+  margin: 10px 0;
+  max-width: 80%;
+}
+
+.chat-message-admin {
+  background: #d1e7dd;
+  border-radius: 15px 15px 5px 15px;
+  padding: 10px 15px;
+  margin: 10px 0;
+  max-width: 80%;
+  margin-left: auto;
+}
+
+/* Button Styles */
+.btn-gradient-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  padding: 8px 20px;
+  border-radius: 12px;
+  color: white;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.btn-gradient-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+  color: white;
+}
+
+.btn-gradient-danger {
+  background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+  border: none;
+  padding: 8px 20px;
+  border-radius: 12px;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.btn-gradient-danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(235, 51, 73, 0.4);
+  color: white;
+}
+
+/* Chart Containers */
+.chart-container {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+/* Section Headers */
+.section-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+  border-left: 4px solid #667eea;
+  padding-left: 15px;
+  margin-bottom: 20px;
+}
+
+/* Input Fields */
+.modern-input {
+  border: 2px solid #e0e4ec;
+  border-radius: 12px;
+  padding: 12px 16px;
+  transition: all 0.3s ease;
+}
+
+.modern-input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  outline: none;
+}
+
+/* Modal Styling */
+.modern-modal .modal-content {
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.modern-modal .modal-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+}
+
+/* Dashboard Card Hover */
+.dashboard-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Table Hover */
+.table-hover tbody tr:hover {
+  background-color: rgba(30, 64, 175, 0.05);
+  cursor: pointer;
+}
+
+/* Profile Section */
+.profile-section {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+}
+
+.profile-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #667eea;
+}
+
+/* Logo */
+.system-logo {
+  width: 32px;
+  height: 32px;
+  margin-right: 10px;
+}
+
+/* Card Hover Effects */
+.stat-card-primary:hover,
+.stat-card-success:hover,
+.stat-card-warning:hover,
+.stat-card-danger:hover,
+.stat-card-info:hover,
+.stat-card-dark:hover {
+  transform: translateY(-8px);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.stat-card-primary:hover {
+  box-shadow: 0 20px 30px -10px rgba(102, 126, 234, 0.4);
+}
+
+.stat-card-success:hover {
+  box-shadow: 0 20px 30px -10px rgba(17, 153, 142, 0.4);
+}
+
+.stat-card-warning:hover {
+  box-shadow: 0 20px 30px -10px rgba(242, 153, 74, 0.4);
+}
+
+.stat-card-info:hover {
+  box-shadow: 0 20px 30px -10px rgba(79, 172, 254, 0.4);
+}
+
+.stat-card-dark:hover {
+  box-shadow: 0 20px 30px -10px rgba(44, 62, 80, 0.4);
+}

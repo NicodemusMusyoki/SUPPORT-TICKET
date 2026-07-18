@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Support Ticket System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+        .sidebar {
+            min-height: 100vh;
+            background:  #1E40AF ;
+            color: white;
+        }
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            display: block;
+            transition: 0.3s;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: #2d3548;
+            color: white;
+        }
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px;
+        }
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        .ticket-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .status-open { background: #ffc107; color: #856404; }
+        .status-in_progress { background: #17a2b8; color: white; }
+        .status-resolved { background: #28a745; color: white; }
+        .status-closed { background: #6c757d; color: white; }
+        .priority-urgent { background: #dc3545; color: white; }
+        .priority-high { background: #fd7e14; color: white; }
+        .priority-medium { background: #ffc107; color: #856404; }
+        .priority-low { background: #28a745; color: white; }
+        .role-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .role-admin { background: #dc3545; color: white; }
+        .role-agent { background: #28a745; color: white; } 
+        .role-customer { background: #17a2b8; color: white; }
+        .table-hover tbody tr:hover {
+            background: #f8f9ff;
+            cursor: pointer;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 p-0 sidebar">
+                <div class="p-3">
+                    <h4><i class="bi bi-ticket-perforated"></i> AdminPanel</h4>
+                    <hr class="bg-secondary">
+                </div>
+                <a href="#" class="active" onclick="showSection('dashboard')">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a href="#" onclick="showSection('allTickets')">
+                    <i class="bi bi-ticket-perforated"></i> All Tickets
+                </a>
+                <a href="#" onclick="showSection('users')">
+                    <i class="bi bi-people"></i> Users
+                </a>
+                <a href="#" onclick="showSection('agents')">
+                    <i class="bi bi-headset"></i> Agents
+                </a>
+                <a href="#" onclick="showSection('categories')">
+                    <i class="bi bi-tags"></i> Ticket Categories
+                </a>
+                <hr class="bg-secondary mx-3">
+                <a href="#" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 p-0">
+                <nav class="navbar navbar-expand-lg">
+                    <div class="container-fluid">
+                        <span class="navbar-brand mb-0 h1">Admin Dashboard</span>
+                        <div class="d-flex align-items-center">
+                            <span class="me-3">Welcome, <strong id="userName">Admin</strong></span>
+                           <!--<img src="https://ui-avatars.com/api/?background=667eea&color=fff&rounded=true&bold=true" width="40" height="40">-->
+                        </div>
+                    </div>
+                </nav>
+
+                <div class="p-4">
+                    <!-- Dashboard Section -->
+                    <div id="dashboardSection" class="section">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <i class="bi bi-ticket-perforated" style="font-size: 2rem;"></i>
+                                    <h3 id="totalTickets">0</h3>
+                                    <p>Total Tickets</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                    <i class="bi bi-clock-history" style="font-size: 2rem;"></i>
+                                    <h3 id="openTickets">0</h3>
+                                    <p>Open Tickets</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                    <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                                    <h3 id="closedTickets">0</h3>
+                                    <p>Closed Tickets</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                                    <i class="bi bi-people" style="font-size: 2rem;"></i>
+                                    <h3 id="totalUsers">0</h3>
+                                    <p>Total Users</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-white">
+                                        <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Tickets by Priority</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="priorityChart" height="250"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-white">
+                                        <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Tickets by Category</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="categoryChart" height="250"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-list-ul"></i> Recent Tickets</h5>
+                                <div>
+                                    <select id="filterStatus" class="form-select w-auto d-inline-block me-2" onchange="loadAllTickets()">
+                                        <option value="">All Status</option>
+                                        <option value="open">Open</option>
+                                        <option value="in_progress">In Progress</option>
+                                        <option value="resolved">Resolved</option>
+                                        <option value="closed">Closed</option>
+                                    </select>
+                                    <select id="filterPriority" class="form-select w-auto d-inline-block" onchange="loadAllTickets()">
+                                        <option value="">All Priority</option>
+                                        <option value="urgent">Urgent</option>
+                                        <option value="high">High</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="low">Low</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div id="recentTicketsList">
+                                    <div class="text-center py-5">
+                                        <div class="spinner-border text-primary"></div>
+                                        <p class="mt-2">Loading tickets...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- All Tickets Section -->
+                    <div id="allTicketsSection" class="section" style="display: none;">
+                        <div class="card">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0"><i class="bi bi-ticket-perforated"></i> All Tickets</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="allTicketsList">
+                                    <div class="text-center py-5">
+                                        <div class="spinner-border text-primary"></div>
+                                        <p class="mt-2">Loading tickets...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Users Section -->
+                    <div id="usersSection" class="section" style="display: none;">
+                        <div class="card">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-people"></i> System Users</h5>
+                                <div>
+                                    <button class="btn btn-success btn-sm me-2" onclick="showAddAgentModal()">
+                                        <i class="bi bi-headset"></i> Add Agent
+                                    </button>
+                                    <button class="btn btn-primary btn-sm" onclick="showAddUserModal()">
+                                        <i class="bi bi-person-plus"></i> Add Customer
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div id="usersList">
+                                    <div class="text-center py-5">
+                                        <div class="spinner-border text-primary"></div>
+                                        <p class="mt-2">Loading users...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Agents Section -->
+                    <div id="agentsSection" class="section" style="display: none;">
+                        <div class="card">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-headset"></i> Support Agents</h5>
+                                <button class="btn btn-success btn-sm" onclick="showAddAgentModal()">
+                                    <i class="bi bi-plus-circle"></i> Add New Agent
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div id="agentsList">
+                                    <div class="text-center py-5">
+                                        <div class="spinner-border text-primary"></div>
+                                        <p class="mt-2">Loading agents...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Categories Section -->
+                    <div id="categoriesSection" class="section" style="display: none;">
+                        <div class="card">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-tags"></i> Ticket Categories</h5>
+                                <button class="btn btn-primary btn-sm" onclick="showAddCategoryModal()">
+                                    <i class="bi bi-plus-circle"></i> Add Category
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div id="categoriesList">
+                                    <div class="text-center py-5">
+                                        <div class="spinner-border text-primary"></div>
+                                        <p class="mt-2">Loading categories...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div class="modal fade" id="ticketModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ticket Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="ticketModalBody">
+                    Loading...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Customer Modal -->
+    <div class="modal fade" id="addUserModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addUserForm">
+                        <div class="mb-3">
+                            <label class="form-label">Name *</label>
+                            <input type="text" class="form-control" id="newUserName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="newUserEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password *</label>
+                            <input type="password" class="form-control" id="newUserPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Company</label>
+                            <input type="text" class="form-control" id="newUserCompany">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" id="newUserPhone">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="addCustomer()">Create Customer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Agent Modal -->
+    <div class="modal fade" id="addAgentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Support Agent</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addAgentForm">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="agentName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="agentEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password *</label>
+                            <input type="password" class="form-control" id="agentPassword" required>
+                            <small class="text-muted">Minimum 6 characters</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Department</label>
+                            <select class="form-select" id="agentDepartment">
+                                <option value="">Select Department</option>
+                                <option value="Technical Support">Technical Support</option>
+                                <option value="Billing">Billing</option>
+                                <option value="Customer Service">Customer Service</option>
+                                <option value="Sales">Sales</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Skills (comma separated)</label>
+                            <input type="text" class="form-control" id="agentSkills" placeholder="e.g., networking, billing, react">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Max Tickets Capacity</label>
+                            <input type="number" class="form-control" id="agentMaxTickets" value="5" min="1" max="20">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success" onclick="addAgent()">Create Agent</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div class="modal fade" id="addCategoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Ticket Category</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCategoryForm">
+                        <div class="mb-3">
+                            <label class="form-label">Category Name</label>
+                            <input type="text" class="form-control" id="newCategoryName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Priority Mapping</label>
+                            <select class="form-select" id="newCategoryPriority">
+                                <option value="urgent">Urgent</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="newCategoryDescription" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="addCategory()">Add Category</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        const API_BASE = '/api';
+        let token = localStorage.getItem('token');
+        let currentUser = null;
+        let priorityChart = null;
+        let categoryChart = null;
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        async function loadUser() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentUser = data.user;
+                    document.getElementById('userName').innerText = currentUser.name;
+                    
+                    if (currentUser.role !== 'admin') {
+                        window.location.href = '/login';
+                    }
+                } else {
+                    logout();
+                }
+            } catch (error) {
+                console.error('Error loading user:', error);
+            }
+        }
+
+        async function loadDashboard() {
+            try {
+                const response = await fetch(`${API_BASE}/tickets/stats`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('totalTickets').innerText = data.stats.total || 0;
+                    document.getElementById('openTickets').innerText = data.stats.open || 0;
+                    document.getElementById('closedTickets').innerText = data.stats.closed || 0;
+                    
+                    updatePriorityChart(data.priorityStats);
+                    updateCategoryChart(data.categoryStats);
+                }
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+            
+            // Load total users count
+            try {
+                const response = await fetch(`${API_BASE}/auth/admin/users`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('totalUsers').innerText = data.users.length;
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        function updatePriorityChart(priorityStats) {
+            const ctx = document.getElementById('priorityChart').getContext('2d');
+            const priorities = priorityStats.map(p => p.priority);
+            const counts = priorityStats.map(p => p.count);
+            
+            if (priorityChart) priorityChart.destroy();
+            priorityChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: priorities,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: ['#dc3545', '#fd7e14', '#ffc107', '#28a745']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true
+                }
+            });
+        }
+
+        function updateCategoryChart(categoryStats) {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            const categories = categoryStats.map(c => c.category);
+            const counts = categoryStats.map(c => c.count);
+            
+            if (categoryChart) categoryChart.destroy();
+            categoryChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        label: 'Number of Tickets',
+                        data: counts,
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true
+                }
+            });
+        }
+
+        async function loadAllTickets() {
+            const status = document.getElementById('filterStatus')?.value || '';
+            const priority = document.getElementById('filterPriority')?.value || '';
+            let url = `${API_BASE}/tickets/all?`;
+            if (status) url += `status=${status}&`;
+            if (priority) url += `priority=${priority}`;
+            
+            try {
+                const response = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const container = document.getElementById('allTicketsList');
+                const recentContainer = document.getElementById('recentTicketsList');
+                
+                const ticketsHtml = `
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Ticket #</th>
+                                    <th>Customer</th>
+                                    <th>Subject</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Agent</th>
+                                    <th>Created</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.tickets.map(ticket => `
+                                    <tr>
+                                        <td>${ticket.id}</td>
+                                        <td>${ticket.ticket_number || `#${ticket.id}`}</td>
+                                        <td>${ticket.customer_name || 'N/A'}</td>
+                                        <td>${ticket.subject.substring(0, 40)}${ticket.subject.length > 40 ? '...' : ''}</td>
+                                        <td>${ticket.category}</td>
+                                        <td><span class="priority-${ticket.priority} ticket-status">${ticket.priority}</span></td>
+                                        <td><span class="status-${ticket.status} ticket-status">${ticket.status.replace('_', ' ')}</span></td>
+                                        <td>${ticket.agent_name || 'Unassigned'}</td>
+                                        <td>${new Date(ticket.created_at).toLocaleDateString()}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); viewTicket(${ticket.id})">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                if (container) container.innerHTML = ticketsHtml;
+                if (recentContainer && data.tickets.slice(0, 10)) {
+                    recentContainer.innerHTML = ticketsHtml.replace('table-responsive', 'table-responsive');
+                }
+            } catch (error) {
+                console.error('Error loading tickets:', error);
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/admin/users`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const container = document.getElementById('usersList');
+                if (!container) return;
+                
+                if (!data.success || data.users.length === 0) {
+                    container.innerHTML = '<div class="text-center py-5"><i class="bi bi-people" style="font-size: 3rem;"></i><p>No users found</p></div>';
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.users.map(user => `
+                                    <tr>
+                                        <td>${user.id}</td>
+                                        <td>${user.name}</td>
+                                        <td>${user.email}</td>
+                                        <td><span class="role-badge role-${user.role}">${user.role}</span></td>
+                                        <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                                        <td>
+                                            ${user.role !== 'admin' ? `<button class="btn btn-sm btn-danger" onclick="deleteUser(${user.id})">
+                                                <i class="bi bi-trash"></i>
+                                            </button>` : '<span class="text-muted">Protected</span>'}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        async function loadAgents() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/agents`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const container = document.getElementById('agentsList');
+                
+                if (!data.success || data.agents.length === 0) {
+                    container.innerHTML = '<div class="text-center py-5"><i class="bi bi-headset" style="font-size: 3rem;"></i><p>No agents found</p></div>';
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Department</th>
+                                    <th>Skills</th>
+                                    <th>Status</th>
+                                    <th>Workload</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.agents.map(agent => `
+                                    <tr>
+                                        <td>${agent.id}</td>
+                                        <td>${agent.name}</td>
+                                        <td>${agent.email}</td>
+                                        <td>${agent.department || 'N/A'}</td>
+                                        <td>${agent.skills ? agent.skills.join(', ') : 'N/A'}</td>
+                                        <td><span class="badge ${agent.is_available ? 'bg-success' : 'bg-danger'}">${agent.is_available ? 'Available' : 'Unavailable'}</span></td>
+                                        <td>${agent.current_tickets}/${agent.max_tickets}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading agents:', error);
+            }
+        }
+
+        async function loadCategories() {
+            try {
+                const response = await fetch(`${API_BASE}/categories`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const container = document.getElementById('categoriesList');
+                
+                if (data.success && data.categories.length > 0) {
+                    container.innerHTML = `
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Category Name</th>
+                                        <th>Priority Mapping</th>
+                                        <th>Description</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.categories.map(cat => `
+                                        <tr>
+                                            <td>${cat.id}</td>
+                                            <td>${cat.name}</td>
+                                            <td><span class="priority-${cat.priority} ticket-status">${cat.priority}</span></td>
+                                            <td>${cat.description || 'N/A'}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-danger" onclick="deleteCategory(${cat.id})">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = '<div class="text-center py-5"><i class="bi bi-tags" style="font-size: 3rem;"></i><p>No categories found</p></div>';
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+                document.getElementById('categoriesList').innerHTML = '<div class="alert alert-danger">Error loading categories</div>';
+            }
+        }
+
+        async function viewTicket(ticketId) {
+            try {
+                const response = await fetch(`${API_BASE}/tickets/${ticketId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    const ticket = data.ticket;
+                    const modalBody = document.getElementById('ticketModalBody');
+                    
+                    const agentsResponse = await fetch(`${API_BASE}/auth/agents`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const agentsData = await agentsResponse.json();
+                    
+                    modalBody.innerHTML = `
+                        <h6>Ticket #${ticket.id}</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p><strong>Customer:</strong> ${ticket.customer_name} (${ticket.customer_email})</p>
+                                <p><strong>Subject:</strong> ${ticket.subject}</p>
+                                <p><strong>Category:</strong> ${ticket.category}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Priority:</strong> <span class="priority-${ticket.priority} ticket-status">${ticket.priority}</span></p>
+                                <p><strong>Status:</strong> 
+                                    <select id="statusSelect" class="form-select w-auto d-inline-block" onchange="updateStatus(${ticket.id})">
+                                        <option value="open" ${ticket.status === 'open' ? 'selected' : ''}>Open</option>
+                                        <option value="in_progress" ${ticket.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                                        <option value="resolved" ${ticket.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+                                        <option value="closed" ${ticket.status === 'closed' ? 'selected' : ''}>Closed</option>
+                                    </select>
+                                </p>
+                                <p><strong>Assigned Agent:</strong> 
+                                    <select id="agentSelect" class="form-select w-auto d-inline-block" onchange="assignAgent(${ticket.id})">
+                                        <option value="">Unassigned</option>
+                                        ${agentsData.agents.map(agent => `
+                                            <option value="${agent.id}" ${ticket.assigned_agent_id === agent.id ? 'selected' : ''}>
+                                                ${agent.name} (${agent.department || 'General'})
+                                            </option>
+                                        `).join('')}
+                                    </select>
+                                </p>
+                            </div>
+                        </div>
+                        <hr>
+                        <p><strong>Description:</strong></p>
+                        <p>${ticket.description}</p>
+                        <hr>
+                        <p><strong>Updates:</strong></p>
+                        ${ticket.updates && ticket.updates.length > 0 ? 
+                            ticket.updates.map(update => `
+                                <div class="border p-2 mb-2 rounded">
+                                    <small class="text-muted">${new Date(update.created_at).toLocaleString()}</small>
+                                    ${update.is_internal ? '<span class="badge bg-secondary">Internal</span>' : ''}
+                                    <p class="mb-0">${update.message}</p>
+                                    <small class="text-muted">By: ${update.user_name}</small>
+                                </div>
+                            `).join('') : 
+                            '<p>No updates yet</p>'
+                        }
+                        <hr>
+                        <div class="mt-3">
+                            <label class="form-label">Add Reply</label>
+                            <textarea id="replyMessage" class="form-control" rows="3"></textarea>
+                            <div class="mt-2">
+                                <input type="checkbox" id="isInternal"> 
+                                <label for="isInternal">Internal note (only visible to agents)</label>
+                            </div>
+                            <button class="btn btn-primary mt-2" onclick="addReply(${ticket.id})">Send Reply</button>
+                        </div>
+                    `;
+                    
+                    new bootstrap.Modal(document.getElementById('ticketModal')).show();
+                }
+            } catch (error) {
+                console.error('Error viewing ticket:', error);
+            }
+        }
+
+        async function updateStatus(ticketId) {
+            const status = document.getElementById('statusSelect').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/tickets/${ticketId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Status updated successfully');
+                    viewTicket(ticketId);
+                    loadAllTickets();
+                    loadDashboard();
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+            }
+        }
+
+        async function assignAgent(ticketId) {
+            const agentId = document.getElementById('agentSelect').value;
+            
+            if (!agentId) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/tickets/${ticketId}/assign`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ agentId: parseInt(agentId) })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Ticket assigned successfully');
+                    viewTicket(ticketId);
+                    loadAllTickets();
+                } else {
+                    alert(data.message || 'Assignment failed');
+                }
+            } catch (error) {
+                console.error('Error assigning agent:', error);
+            }
+        }
+
+        async function addReply(ticketId) {
+            const message = document.getElementById('replyMessage').value;
+            const isInternal = document.getElementById('isInternal')?.checked || false;
+            
+            if (!message) {
+                alert('Please enter a message');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/tickets/${ticketId}/updates`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ message, isInternal })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Reply sent successfully');
+                    document.getElementById('replyMessage').value = '';
+                    viewTicket(ticketId);
+                    loadAllTickets();
+                } else {
+                    alert(data.message || 'Failed to send reply');
+                }
+            } catch (error) {
+                console.error('Error sending reply:', error);
+                alert('Network error');
+            }
+        }
+
+        function showAddUserModal() {
+            document.getElementById('addUserForm').reset();
+            new bootstrap.Modal(document.getElementById('addUserModal')).show();
+        }
+
+        function showAddAgentModal() {
+            document.getElementById('addAgentForm').reset();
+            new bootstrap.Modal(document.getElementById('addAgentModal')).show();
+        }
+
+        async function addCustomer() {
+            const userData = {
+                name: document.getElementById('newUserName').value,
+                email: document.getElementById('newUserEmail').value,
+                password: document.getElementById('newUserPassword').value,
+                role: 'customer',
+                company: document.getElementById('newUserCompany').value,
+                phone: document.getElementById('newUserPhone').value
+            };
+            
+            if (!userData.name || !userData.email || !userData.password) {
+                alert('Please fill all required fields');
+                return;
+            }
+            
+            if (userData.password.length < 6) {
+                alert('Password must be at least 6 characters');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(userData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Customer created successfully');
+                    bootstrap.Modal.getInstance(document.getElementById('addUserModal')).hide();
+                    loadUsers();
+                    loadDashboard();
+                } else {
+                    alert(data.message || 'Failed to create customer');
+                }
+            } catch (error) {
+                console.error('Error adding customer:', error);
+                alert('Network error');
+            }
+        }
+
+        async function addAgent() {
+            const agentData = {
+                name: document.getElementById('agentName').value,
+                email: document.getElementById('agentEmail').value,
+                password: document.getElementById('agentPassword').value,
+                role: 'agent',
+                department: document.getElementById('agentDepartment').value,
+                skills: document.getElementById('agentSkills').value,
+                max_tickets: document.getElementById('agentMaxTickets').value
+            };
+            
+            if (!agentData.name || !agentData.email || !agentData.password) {
+                alert('Please fill all required fields');
+                return;
+            }
+            
+            if (agentData.password.length < 6) {
+                alert('Password must be at least 6 characters');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(agentData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Agent created successfully');
+                    bootstrap.Modal.getInstance(document.getElementById('addAgentModal')).hide();
+                    loadUsers();
+                    loadAgents();
+                    loadDashboard();
+                } else {
+                    alert(data.message || 'Failed to create agent');
+                }
+            } catch (error) {
+                console.error('Error adding agent:', error);
+                alert('Network error');
+            }
+        }
+
+        function showAddCategoryModal() {
+            document.getElementById('addCategoryForm').reset();
+            new bootstrap.Modal(document.getElementById('addCategoryModal')).show();
+        }
+
+        async function addCategory() {
+            const categoryData = {
+                name: document.getElementById('newCategoryName').value,
+                priority: document.getElementById('newCategoryPriority').value,
+                description: document.getElementById('newCategoryDescription').value
+            };
+            
+            if (!categoryData.name) {
+                alert('Please enter category name');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/categories`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(categoryData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Category added successfully');
+                    bootstrap.Modal.getInstance(document.getElementById('addCategoryModal')).hide();
+                    loadCategories();
+                } else {
+                    alert(data.message || 'Failed to add category');
+                }
+            } catch (error) {
+                console.error('Error adding category:', error);
+                alert('Network error');
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('User deleted successfully');
+                    loadUsers();
+                    loadDashboard();
+                } else {
+                    alert(data.message || 'Failed to delete user');
+                }
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                alert('Network error');
+            }
+        }
+
+        async function deleteCategory(categoryId) {
+            if (!confirm('Are you sure you want to delete this category?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/categories/${categoryId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Category deleted successfully');
+                    loadCategories();
+                } else {
+                    alert(data.message || 'Failed to delete category');
+                }
+            } catch (error) {
+                console.error('Error deleting category:', error);
+                alert('Network error');
+            }
+        }
+
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            
+            if (section === 'dashboard') {
+                document.getElementById('dashboardSection').style.display = 'block';
+                loadDashboard();
+                loadAllTickets();
+            } else if (section === 'allTickets') {
+                document.getElementById('allTicketsSection').style.display = 'block';
+                loadAllTickets();
+            } else if (section === 'users') {
+                document.getElementById('usersSection').style.display = 'block';
+                loadUsers();
+            } else if (section === 'agents') {
+                document.getElementById('agentsSection').style.display = 'block';
+                loadAgents();
+            } else if (section === 'categories') {
+                document.getElementById('categoriesSection').style.display = 'block';
+                loadCategories();
+            }
+            
+            document.querySelectorAll('.sidebar a').forEach(link => link.classList.remove('active'));
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        // Initialize
+        loadUser();
+        showSection('dashboard');
+    </script>
+</body>
+</html>

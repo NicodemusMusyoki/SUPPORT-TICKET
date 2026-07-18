@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Dashboard - Support Ticket System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+        .sidebar {
+            min-height: 100vh;
+            background:  #1E40AF ;
+            color: white;
+        }
+        .sidebar a {
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 10px 20px;
+            display: block;
+            transition: 0.3s;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: #34495e;
+        }
+        .sidebar i {
+            margin-right: 10px;
+        }
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 0;
+        }
+        .ticket-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-open { background: #ffc107; color: #856404; }
+        .status-in_progress { background: #17a2b8; color: white; }
+        .status-resolved { background: #28a745; color: white; }
+        .status-closed { background: #6c757d; color: white; }
+        .priority-urgent { background: #dc3545; color: white; }
+        .priority-high { background: #fd7e14; color: white; }
+        .priority-medium { background: #ffc107; color: #856404; }
+        .priority-low { background: #28a745; color: white; }
+        .availability-toggle {
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .available {
+            background: #28a745;
+            color: white;
+        }
+        .unavailable {
+            background: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 p-0 sidebar">
+                <div class="p-3">
+                    <h4><i class="bi bi-ticket-perforated"></i> SupportTicket</h4>
+                    <hr class="bg-light">
+                </div>
+                <a href="#" class="active" onclick="showSection('dashboard')">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a href="#" onclick="showSection('myTickets')">
+                    <i class="bi bi-list-ul"></i> My Tickets
+                </a>
+                <a href="#" onclick="showSection('profile')">
+                    <i class="bi bi-person"></i> Profile
+                </a>
+                <hr class="bg-light mx-3">
+                <a href="#" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 p-0">
+                <nav class="navbar navbar-expand-lg">
+                    <div class="container-fluid">
+                        <span class="navbar-brand mb-0 h1">Agent Dashboard</span>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <span class="me-2">Availability:</span>
+                                <div class="form-check form-switch d-inline-block">
+                                    <input class="form-check-input" type="checkbox" id="availabilityToggle" onchange="toggleAvailability()">
+                                    <label class="form-check-label" id="availabilityLabel">Offline</label>
+                                </div>
+                            </div>
+                            <span class="me-3">Welcome, <strong id="userName">Agent</strong></span>
+                            <!--<img src="https://ui-avatars.com/api/?background=2c3e50&color=fff&rounded=true" width="40" height="40">-->
+                        </div>
+                    </div>
+                </nav>
+
+                <div class="p-4">
+                    <!-- Dashboard Section -->
+                    <div id="dashboardSection" class="section">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <i class="bi bi-ticket-perforated" style="font-size: 2rem;"></i>
+                                    <h3 id="totalTickets">0</h3>
+                                    <p>Total Tickets</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                    <i class="bi bi-clock-history" style="font-size: 2rem;"></i>
+                                    <h3 id="openTickets">0</h3>
+                                    <p>Open Tickets</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                    <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                                    <h3 id="resolvedTickets">0</h3>
+                                    <p>Resolved This Week</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                                    <i class="bi bi-trophy" style="font-size: 2rem;"></i>
+                                    <h3 id="avgResponse">0</h3>
+                                    <p>Avg Response (hrs)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-white">
+                                        <h5 class="mb-0">Tickets by Priority</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="priorityChart" height="250"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-white">
+                                        <h5 class="mb-0">Tickets by Category</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="categoryChart" height="250"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Recent Tickets</h5>
+                                <select id="statusFilter" class="form-select w-auto" onchange="loadMyTickets()">
+                                    <option value="">All Status</option>
+                                    <option value="open">Open</option>
+                                    <option value="in_progress">In Progress</option>
+                                    <option value="resolved">Resolved</option>
+                                    <option value="closed">Closed</option>
+                                </select>
+                            </div>
+                            <div class="card-body">
+                                <div id="ticketsList">
+                                    <div class="text-center py-5">
+                                        <div class="spinner-border text-primary"></div>
+                                        <p class="mt-2">Loading tickets...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- My Tickets Section -->
+                    <div id="myTicketsSection" class="section" style="display: none;">
+                        <div class="card">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-list-ul"></i> My Assigned Tickets</h5>
+                                <select id="assignedStatusFilter" class="form-select w-auto" onchange="loadAssignedTickets()">
+                                    <option value="">All Status</option>
+                                    <option value="open">Open</option>
+                                    <option value="in_progress">In Progress</option>
+                                    <option value="resolved">Resolved</option>
+                                    <option value="closed">Closed</option>
+                                </select>
+                            </div>
+                            <div class="card-body">
+                                <div id="assignedTicketsList">
+                                    <div class="text-center py-5">
+                                        <div class="spinner-border text-primary"></div>
+                                        <p class="mt-2">Loading tickets...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Section -->
+                    <div id="profileSection" class="section" style="display: none;">
+                        <div class="card">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0"><i class="bi bi-person"></i> My Profile</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="profileForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">Name</label>
+                                        <input type="text" class="form-control" id="profileName" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="profileEmail" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Department</label>
+                                        <input type="text" class="form-control" id="profileDepartment" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Skills</label>
+                                        <input type="text" class="form-control" id="profileSkills">
+                                        <small class="text-muted">Comma-separated skills</small>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Current Workload</label>
+                                        <div class="progress">
+                                            <div id="workloadProgress" class="progress-bar" role="progressbar" style="width: 0%">0%</div>
+                                        </div>
+                                        <small id="workloadText" class="text-muted"></small>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div class="modal fade" id="ticketModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ticket Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="ticketModalBody">
+                    Loading...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        const API_BASE = '/api';
+        let token = localStorage.getItem('token');
+        let currentUser = null;
+        let priorityChart = null;
+        let categoryChart = null;
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        async function loadUser() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentUser = data.user;
+                    document.getElementById('userName').innerText = currentUser.name;
+                    document.getElementById('profileName').value = currentUser.name;
+                    document.getElementById('profileEmail').value = currentUser.email;
+                    document.getElementById('profileDepartment').value = currentUser.department || 'Not assigned';
+                    document.getElementById('profileSkills').value = currentUser.skills ? currentUser.skills.join(', ') : '';
+                    
+                    // Update workload
+                    if (currentUser.current_tickets !== undefined && currentUser.max_tickets !== undefined) {
+                        const percentage = (currentUser.current_tickets / currentUser.max_tickets) * 100;
+                        document.getElementById('workloadProgress').style.width = `${percentage}%`;
+                        document.getElementById('workloadProgress').innerText = `${Math.round(percentage)}%`;
+                        document.getElementById('workloadText').innerText = `${currentUser.current_tickets} / ${currentUser.max_tickets} tickets assigned`;
+                        
+                        if (percentage >= 100) {
+                            document.getElementById('workloadProgress').className = 'progress-bar bg-danger';
+                        } else if (percentage >= 80) {
+                            document.getElementById('workloadProgress').className = 'progress-bar bg-warning';
+                        } else {
+                            document.getElementById('workloadProgress').className = 'progress-bar bg-success';
+                        }
+                    }
+                    
+                    // Set availability toggle
+                    const isAvailable = currentUser.is_available;
+                    const toggle = document.getElementById('availabilityToggle');
+                    const label = document.getElementById('availabilityLabel');
+                    toggle.checked = isAvailable;
+                    label.innerText = isAvailable ? 'Online' : 'Offline';
+                }
+            } catch (error) {
+                console.error('Error loading user:', error);
+            }
+        }
+
+        async function loadDashboard() {
+            try {
+                const response = await fetch(`${API_BASE}/tickets/stats`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('totalTickets').innerText = data.stats.total || 0;
+                    document.getElementById('openTickets').innerText = data.stats.open || 0;
+                    document.getElementById('avgResponse').innerText = Math.round(data.stats.avgResponseTime) || 0;
+                    
+                    // Update charts
+                    updatePriorityChart(data.priorityStats);
+                    updateCategoryChart(data.categoryStats);
+                }
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        function updatePriorityChart(priorityStats) {
+            const ctx = document.getElementById('priorityChart').getContext('2d');
+            const priorities = priorityStats.map(p => p.priority);
+            const counts = priorityStats.map(p => p.count);
+            
+            if (priorityChart) priorityChart.destroy();
+            priorityChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: priorities,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: ['#dc3545', '#fd7e14', '#ffc107', '#28a745']
+                    }]
+                }
+            });
+        }
+
+        function updateCategoryChart(categoryStats) {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            const categories = categoryStats.map(c => c.category);
+            const counts = categoryStats.map(c => c.count);
+            
+            if (categoryChart) categoryChart.destroy();
+            categoryChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        label: 'Number of Tickets',
+                        data: counts,
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true
+                }
+            });
+        }
+
+        async function loadMyTickets() {
+            const status = document.getElementById('statusFilter').value;
+            let url = `${API_BASE}/tickets/my-tickets`;
+            if (status) url += `?status=${status}`;
+            
+            try {
+                const response = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const container = document.getElementById('ticketsList');
+                
+                if (!data.success || data.tickets.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p class="mt-2">No tickets found</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr><th>Ticket #</th><th>Customer</th><th>Subject</th><th>Priority</th><th>Status</th><th>Created</th><th>Action</th></tr>
+                            </thead>
+                            <tbody>
+                                ${data.tickets.slice(0, 5).map(ticket => `
+                                    <tr>
+                                        <td>#${ticket.id}</td>
+                                        <td>${ticket.customer_name || 'N/A'}</td>
+                                        <td>${ticket.subject}</td>
+                                        <td><span class="priority-${ticket.priority} ticket-status">${ticket.priority}</span></td>
+                                        <td><span class="status-${ticket.status} ticket-status">${ticket.status.replace('_', ' ')}</span></td>
+                                        <td>${new Date(ticket.created_at).toLocaleDateString()}</td>
+                                        <td><button class="btn btn-sm btn-outline-primary" onclick="viewTicket(${ticket.id})">View</button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading tickets:', error);
+            }
+        }
+
+        async function loadAssignedTickets() {
+            const status = document.getElementById('assignedStatusFilter').value;
+            let url = `${API_BASE}/tickets/assigned`;
+            if (status) url += `?status=${status}`;
+            
+            try {
+                const response = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const container = document.getElementById('assignedTicketsList');
+                
+                if (!data.success || data.tickets.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p class="mt-2">No assigned tickets found</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead><tr><th>Ticket #</th><th>Customer</th><th>Subject</th><th>Priority</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+                            <tbody>
+                                ${data.tickets.map(ticket => `
+                                    <tr>
+                                        <td>#${ticket.id}</td>
+                                        <td>${ticket.customer_name || 'N/A'}</td>
+                                        <td>${ticket.subject}</td>
+                                        <td><span class="priority-${ticket.priority} ticket-status">${ticket.priority}</span></td>
+                                        <td><span class="status-${ticket.status} ticket-status">${ticket.status.replace('_', ' ')}</span></td>
+                                        <td>${new Date(ticket.created_at).toLocaleDateString()}</td>
+                                        <td><button class="btn btn-sm btn-outline-primary" onclick="viewTicket(${ticket.id})">View</button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading assigned tickets:', error);
+            }
+        }
+
+        async function viewTicket(ticketId) {
+            try {
+                const response = await fetch(`${API_BASE}/tickets/${ticketId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    const ticket = data.ticket;
+                    const modalBody = document.getElementById('ticketModalBody');
+                    
+                    modalBody.innerHTML = `
+                        <h6>Ticket #${ticket.id}</h6>
+                        <p><strong>Customer:</strong> ${ticket.customer_name} (${ticket.customer_email})</p>
+                        <p><strong>Subject:</strong> ${ticket.subject}</p>
+                        <p><strong>Category:</strong> ${ticket.category}</p>
+                        <p><strong>Priority:</strong> <span class="priority-${ticket.priority} ticket-status">${ticket.priority}</span></p>
+                        <p><strong>Status:</strong> 
+                            <select id="statusSelect" class="form-select w-auto d-inline-block" onchange="updateStatus(${ticket.id})">
+                                <option value="open" ${ticket.status === 'open' ? 'selected' : ''}>Open</option>
+                                <option value="in_progress" ${ticket.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                                <option value="resolved" ${ticket.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+                                <option value="closed" ${ticket.status === 'closed' ? 'selected' : ''}>Closed</option>
+                            </select>
+                        </p>
+                        <hr>
+                        <p><strong>Description:</strong></p>
+                        <p>${ticket.description}</p>
+                        <hr>
+                        <p><strong>Updates:</strong></p>
+                        ${ticket.updates && ticket.updates.length > 0 ? 
+                            ticket.updates.map(update => `
+                                <div class="border p-2 mb-2 rounded">
+                                    <small class="text-muted">${new Date(update.created_at).toLocaleString()}</small>
+                                    ${update.is_internal ? '<span class="badge bg-secondary">Internal</span>' : ''}
+                                    <p class="mb-0">${update.message}</p>
+                                    <small class="text-muted">By: ${update.user_name}</small>
+                                </div>
+                            `).join('') : 
+                            '<p>No updates yet</p>'
+                        }
+                        <hr>
+                        <div class="mt-3">
+                            <label class="form-label">Add Reply</label>
+                            <textarea id="replyMessage" class="form-control" rows="3"></textarea>
+                            <div class="mt-2">
+                                <input type="checkbox" id="isInternal"> 
+                                <label for="isInternal">Internal note (only visible to agents)</label>
+                            </div>
+                            <button class="btn btn-primary mt-2" onclick="addReply(${ticket.id})">Send Reply</button>
+                        </div>
+                    `;
+                    
+                    new bootstrap.Modal(document.getElementById('ticketModal')).show();
+                }
+            } catch (error) {
+                console.error('Error viewing ticket:', error);
+            }
+        }
+
+        async function updateStatus(ticketId) {
+            const status = document.getElementById('statusSelect').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/tickets/${ticketId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Status updated successfully');
+                    viewTicket(ticketId);
+                    loadMyTickets();
+                    loadAssignedTickets();
+                    loadDashboard();
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+            }
+        }
+
+        async function addReply(ticketId) {
+            const message = document.getElementById('replyMessage').value;
+            const isInternal = document.getElementById('isInternal')?.checked || false;
+            
+            if (!message) {
+                alert('Please enter a message');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/tickets/${ticketId}/updates`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ message, isInternal })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Reply sent successfully');
+                    document.getElementById('replyMessage').value = '';
+                    viewTicket(ticketId);
+                    loadMyTickets();
+                    loadAssignedTickets();
+                } else {
+                    alert(data.message || 'Failed to send reply');
+                }
+            } catch (error) {
+                console.error('Error sending reply:', error);
+                alert('Network error');
+            }
+        }
+
+        async function toggleAvailability() {
+            const toggle = document.getElementById('availabilityToggle');
+            const isAvailable = toggle.checked;
+            const label = document.getElementById('availabilityLabel');
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/availability`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ isAvailable })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    label.innerText = isAvailable ? 'Online' : 'Offline';
+                } else {
+                    toggle.checked = !isAvailable;
+                    alert(data.message || 'Failed to update availability');
+                }
+            } catch (error) {
+                console.error('Error toggling availability:', error);
+                toggle.checked = !isAvailable;
+                alert('Network error');
+            }
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('profileName').value;
+            const skills = document.getElementById('profileSkills').value.split(',').map(s => s.trim());
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/profile`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ name, skills })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('Profile updated successfully');
+                    loadUser();
+                } else {
+                    alert(data.message || 'Update failed');
+                }
+            } catch (error) {
+                console.error('Update error:', error);
+                alert('Network error');
+            }
+        });
+
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            
+            if (section === 'dashboard') {
+                document.getElementById('dashboardSection').style.display = 'block';
+                loadDashboard();
+                loadMyTickets();
+            } else if (section === 'myTickets') {
+                document.getElementById('myTicketsSection').style.display = 'block';
+                loadAssignedTickets();
+            } else if (section === 'profile') {
+                document.getElementById('profileSection').style.display = 'block';
+            }
+            
+            document.querySelectorAll('.sidebar a').forEach(link => link.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        loadUser();
+        showSection('dashboard');
+    </script>
+</body>
+</html>
